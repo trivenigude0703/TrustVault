@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: trustvault
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: TRUSTVAULT_ALLOW_LOCAL_PG
+        value: "true"
+      - key: AUDIT_HMAC_SECRET
+        generateValue: true
+      - key: MAX_UPLOAD_SIZE_BYTES
+        value: "10485760"
+      - key: TRUSTVAULT_LOCAL_DB_DIR
+        value: /app/.trustvault-local-data/pg
+      - key: TRUSTVAULT_LOCAL_STORAGE_DIR
+        value: /app/.trustvault-local-storage

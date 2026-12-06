@@ -19,7 +19,7 @@ export function verifyCsrf(request: NextRequest | Request): { ok: boolean; reaso
   }
 
   const origin = request.headers.get("origin");
-  const host = request.headers.get("host");
+  const host = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() || request.headers.get("host");
   if (origin && host) {
     try {
       const originUrl = new URL(origin);

@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+.trustvault-local-data
+.trustvault-local-storage
+test-results
+playwright-report
+coverage
+files.zip
+tsconfig.tsbuildinfo

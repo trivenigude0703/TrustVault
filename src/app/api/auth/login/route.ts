@@ -36,10 +36,13 @@ export async function POST(request: Request) {
     const response = NextResponse.json({ user: result.user }, { status: 200 });
 
     if (result.sessionToken && result.expiresAt) {
+      const isHttps =
+        request.headers.get("x-forwarded-proto") === "https" ||
+        request.url.startsWith("https://");
       response.cookies.set(LOCAL_SESSION_COOKIE, result.sessionToken, {
         httpOnly: true,
         sameSite: "lax",
-        secure: process.env.NODE_ENV === "production" && process.env.TRUSTVAULT_ALLOW_LOCAL_PG !== "true",
+        secure: isHttps,
         path: "/",
         expires: result.expiresAt,
       });
