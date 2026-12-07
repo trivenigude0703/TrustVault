@@ -421,5 +421,12 @@ describe("TrustVault Security Hard Gates (G1 - G5) & Edge Cases", () => {
 
     // Old Bob session is invalidated after password change
     expect((await bob.json(getMeRoute, "GET", "/api/auth/me")).status).toBe(401);
+
+    // 8. Re-login multiple times with updated credentials succeeds consistently
+    const bobLogin1 = new TestClient();
+    expect((await bobLogin1.json(loginRoute, "POST", "/api/auth/login", { email: bob.email, password: "NewPassword456" })).status).toBe(200);
+    await bobLogin1.json(logoutRoute, "POST", "/api/auth/logout");
+    const bobLogin2 = new TestClient();
+    expect((await bobLogin2.json(loginRoute, "POST", "/api/auth/login", { email: bob.email, password: "NewPassword456" })).status).toBe(200);
   });
 });
