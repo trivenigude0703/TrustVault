@@ -9,7 +9,6 @@ import {
   FolderUp,
   History,
   LayoutDashboard,
-  Lock,
   LogOut,
   Menu,
   Settings,
@@ -19,6 +18,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { AuthenticatedUser } from "@/lib/types";
@@ -39,13 +39,13 @@ export function AppShell({ user, title, description, actions, children }: AppShe
   const [loggingOut, setLoggingOut] = useState(false);
 
   const navItems = [
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
     { href: "/uploads", label: "My Uploads", icon: Files },
     { href: "/shared", label: "Shared With Me", icon: Users },
-    { href: "/upload", label: "Upload Document", icon: FolderUp },
-    { href: "/share", label: "Share Document", icon: Share2 },
+    { href: "/upload", label: "Upload", icon: FolderUp },
+    { href: "/share", label: "Share", icon: Share2 },
     { href: "/manage-access", label: "Manage Access", icon: FileKey2 },
-    { href: "/audit", label: "Audit History", icon: History },
+    { href: "/audit", label: "Audit Trail", icon: History },
     { href: "/settings", label: "Settings", icon: Settings },
   ];
 
@@ -53,6 +53,8 @@ export function AppShell({ user, title, description, actions, children }: AppShe
     { href: "/admin", label: "Admin Console", icon: Shield },
     { href: "/admin/audit", label: "Platform Audit", icon: ShieldCheck },
   ];
+
+  const allNav = user.role === "ADMIN" ? [...navItems, ...adminItems] : navItems;
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -64,148 +66,144 @@ export function AppShell({ user, title, description, actions, children }: AppShe
     }
   }
 
-  const SidebarContent = (
-    <div className="flex h-full flex-col bg-slate-950 text-slate-200">
-      <div className="flex items-center gap-2.5 border-b border-slate-800 px-5 py-4">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white">
-          <Lock className="h-5 w-5" />
-        </div>
-        <div>
-          <p className="text-sm font-bold tracking-wide text-white">TrustVault</p>
-          <p className="text-[11px] text-slate-400">Zero-Trust Document Vault</p>
-        </div>
-      </div>
-
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-          Workspace
-        </p>
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setMobileOpen(false)}
-              className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                active
-                  ? "bg-blue-600/20 text-blue-400"
-                  : "text-slate-300 hover:bg-slate-900 hover:text-white"
-              )}
+  return (
+    <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
+      {/* Tier 1: Midnight Navy Command Bar */}
+      <header className="sticky top-0 z-40 bg-[#060B18] text-slate-100 shadow-sm">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              className="rounded-md border border-slate-800 bg-slate-900 p-2 text-slate-200 hover:bg-slate-800 lg:hidden"
+              aria-label="Open navigation"
             >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
 
-        {user.role === "ADMIN" && (
-          <div className="pt-5">
-            <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Administration
-            </p>
-            {adminItems.map((item) => {
+            <Link href="/dashboard" className="flex items-center gap-3">
+              <BrandMark className="h-8 w-8" />
+              <div className="leading-none">
+                <span className="block text-sm font-bold tracking-wider text-white">
+                  TRUSTVAULT
+                </span>
+                <span className="hidden font-mono text-[10px] uppercase tracking-widest text-blue-400 sm:block">
+                  Security Operations Vault
+                </span>
+              </div>
+            </Link>
+
+            <div className="ml-3 hidden items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-emerald-300 md:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Vault Enforced
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="hidden items-center gap-2.5 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-1.5 sm:flex">
+              <div className="text-right leading-tight">
+                <p className="text-xs font-medium text-white">{user.fullName}</p>
+                <p className="text-[11px] text-slate-400">{user.email}</p>
+              </div>
+              <Badge
+                variant={user.role === "ADMIN" ? "blue" : "slate"}
+                className="font-mono text-[10px]"
+              >
+                {user.role}
+              </Badge>
+            </div>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              className="border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800 hover:text-white"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{loggingOut ? "Signing out..." : "Sign out"}</span>
+            </Button>
+          </div>
+        </div>
+
+        {/* Tier 2: Crisp White Horizontal Security Navigation Rail (Desktop) */}
+        <nav className="hidden border-b border-slate-200 bg-white text-slate-700 lg:block">
+          <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 sm:px-6 lg:px-8">
+            {allNav.map((item) => {
               const Icon = item.icon;
-              const active = pathname === item.href;
+              const active =
+                pathname === item.href ||
+                (item.href !== "/admin" && pathname.startsWith(`${item.href}/`));
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => setMobileOpen(false)}
                   className={cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                    "relative inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-3.5 py-3 text-xs font-semibold tracking-wide transition-colors",
                     active
-                      ? "bg-blue-600/20 text-blue-400"
-                      : "text-slate-300 hover:bg-slate-900 hover:text-white"
+                      ? "border-blue-600 text-blue-700"
+                      : "border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-950"
                   )}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
                   <span>{item.label}</span>
                 </Link>
               );
             })}
           </div>
-        )}
-      </nav>
+        </nav>
 
-      <div className="border-t border-slate-800 p-4">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-white">{user.fullName}</p>
-            <p className="truncate text-xs text-slate-400">{user.email}</p>
-          </div>
-          <Badge variant={user.role === "ADMIN" ? "blue" : "slate"} className="shrink-0">
-            {user.role}
-          </Badge>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleLogout}
-          disabled={loggingOut}
-          className="w-full border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800 hover:text-white"
-        >
-          <LogOut className="h-4 w-4" />
-          {loggingOut ? "Signing out..." : "Sign out"}
-        </Button>
-      </div>
-    </div>
-  );
-
-  return (
-    <div className="flex min-h-screen bg-slate-50">
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-slate-800 lg:block">
-        <div className="sticky top-0 h-screen">{SidebarContent}</div>
-      </aside>
-
-      {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-slate-950/60"
-            onClick={() => setMobileOpen(false)}
-          />
-          <div className="relative z-10 w-64 max-w-[80vw]">
-            <button
-              type="button"
-              onClick={() => setMobileOpen(false)}
-              className="absolute right-3 top-3 rounded-md p-1 text-slate-400 hover:text-white"
-              aria-label="Close navigation"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            {SidebarContent}
-          </div>
-        </div>
-      )}
-
-      {/* Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-          <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setMobileOpen(true)}
-                className="rounded-md border border-slate-200 p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
-                aria-label="Open navigation"
-              >
-                <Menu className="h-5 w-5" />
-              </button>
-              <div>
-                <h1 className="text-xl font-bold tracking-tight text-slate-900">{title}</h1>
-                {description && <p className="text-sm text-slate-500">{description}</p>}
+        {/* Mobile Navigation Dropdown */}
+        {mobileOpen && (
+          <div className="border-t border-slate-800 bg-[#0A1124] px-4 py-3 lg:hidden">
+            <div className="mb-3 flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900 px-3 py-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-white">{user.fullName}</p>
+                <p className="truncate text-xs text-slate-400">{user.email}</p>
               </div>
+              <Badge variant={user.role === "ADMIN" ? "blue" : "slate"}>{user.role}</Badge>
             </div>
-            {actions && <div className="flex items-center gap-2">{actions}</div>}
+            <div className="grid grid-cols-2 gap-1.5">
+              {allNav.map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      "flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium",
+                      active
+                        ? "bg-blue-600 text-white"
+                        : "bg-slate-900/70 text-slate-300 hover:bg-slate-800 hover:text-white"
+                    )}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
-        </header>
+        )}
+      </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+      {/* Page Title Subheader */}
+      <div className="border-b border-slate-200/80 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:px-8">
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
+              {title}
+            </h1>
+            {description && <p className="mt-0.5 text-sm text-slate-500">{description}</p>}
+          </div>
+          {actions && <div className="flex items-center gap-2">{actions}</div>}
+        </div>
       </div>
+
+      {/* Main Content */}
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
     </div>
   );
 }

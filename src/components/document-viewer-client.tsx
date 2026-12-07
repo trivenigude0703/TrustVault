@@ -6,7 +6,6 @@ import { ArrowLeft, Download, FileText, Lock, ShieldAlert } from "lucide-react";
 import { AlertBanner } from "@/components/ui/alert-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { AccessLevel } from "@/lib/types";
 import { formatBytes, formatDateTime } from "@/lib/utils";
 
@@ -28,7 +27,7 @@ export function DocumentViewerClient({ doc }: { doc: ViewerDoc }) {
   const isText = doc.mimeType === "text/plain";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button asChild variant="outline" size="sm">
           <Link href={doc.accessLevel === "OWNER" ? "/uploads" : "/shared"}>
@@ -59,28 +58,30 @@ export function DocumentViewerClient({ doc }: { doc: ViewerDoc }) {
         </AlertBanner>
       )}
 
-      <Card>
-        <CardHeader className="border-b border-slate-100">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <FileText className="h-4 w-4 text-blue-600" />
-            {doc.originalFilename}
-          </CardTitle>
-          <div className="flex flex-wrap gap-4 pt-1 text-xs text-slate-500">
-            <span>Type: {doc.mimeType}</span>
-            <span>Size: {formatBytes(doc.fileSize)}</span>
-            <span>Uploaded: {formatDateTime(doc.createdAt)}</span>
-            <span className="font-mono">SHA-256: {doc.sha256Checksum.slice(0, 16)}...</span>
+      {/* Dark-Framed Inspection Viewport */}
+      <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#060B18] shadow-lg">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-5 py-3.5 text-slate-200">
+          <div className="flex items-center gap-2.5">
+            <FileText className="h-4 w-4 text-blue-400" />
+            <span className="text-sm font-semibold text-white">{doc.originalFilename}</span>
           </div>
-        </CardHeader>
-        <CardContent className="p-0">
+          <div className="flex flex-wrap items-center gap-4 font-mono text-[11px] text-slate-400">
+            <span>{doc.mimeType}</span>
+            <span>{formatBytes(doc.fileSize)}</span>
+            <span>{formatDateTime(doc.createdAt)}</span>
+            <span>SHA-256: {doc.sha256Checksum.slice(0, 14)}...</span>
+          </div>
+        </div>
+
+        <div className="bg-white">
           {isPdf ? (
             <iframe
               title={doc.originalFilename}
               src={canDownload ? viewUrl : `${viewUrl}#toolbar=0&navpanes=0`}
-              className="h-[72vh] w-full rounded-b-xl border-0 bg-slate-100"
+              className="h-[72vh] w-full border-0 bg-slate-100"
             />
           ) : isImage ? (
-            <div className="flex min-h-[420px] items-center justify-center bg-slate-900/5 p-6">
+            <div className="flex min-h-[420px] items-center justify-center bg-slate-100 p-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={viewUrl}
@@ -96,7 +97,7 @@ export function DocumentViewerClient({ doc }: { doc: ViewerDoc }) {
               title={doc.originalFilename}
               src={viewUrl}
               sandbox=""
-              className="h-[60vh] w-full rounded-b-xl border-0 bg-white p-4"
+              className="h-[60vh] w-full border-0 bg-white p-4"
             />
           ) : (
             <div className="flex flex-col items-center justify-center gap-3 p-12 text-center">
@@ -116,8 +117,8 @@ export function DocumentViewerClient({ doc }: { doc: ViewerDoc }) {
               </div>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

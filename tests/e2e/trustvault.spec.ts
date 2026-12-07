@@ -50,7 +50,7 @@ test.describe("TrustVault End-to-End Security & Responsive UI", () => {
     await expect(alicePage.getByText("q4-board-secret.txt")).toBeVisible();
 
     // Capture Alice's document ID from the View link
-    const viewHref = await alicePage.getByRole("link", { name: "View" }).first().getAttribute("href");
+    const viewHref = await alicePage.locator("table").getByRole("link", { name: "View", exact: true }).first().getAttribute("href");
     expect(viewHref).toMatch(/\/documents\/[0-9a-f-]+/);
     const docId = viewHref!.split("/documents/")[1];
 
