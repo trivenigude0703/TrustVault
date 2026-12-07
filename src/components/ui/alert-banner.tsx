@@ -16,10 +16,10 @@ export function AlertBanner({
   className,
 }: AlertBannerProps) {
   const styles = {
-    error: "border-red-200 bg-red-50 text-red-900",
-    success: "border-emerald-200 bg-emerald-50 text-emerald-900",
-    warning: "border-amber-200 bg-amber-50 text-amber-900",
-    info: "border-blue-200 bg-blue-50 text-blue-900",
+    error: "border-red-500/35 bg-red-500/10 text-red-700 [.vault-dark_&]:text-red-200",
+    success: "border-emerald-500/35 bg-emerald-500/10 text-emerald-800 [.vault-dark_&]:text-emerald-200",
+    warning: "border-amber-500/35 bg-amber-500/10 text-amber-800 [.vault-dark_&]:text-amber-200",
+    info: "border-blue-500/35 bg-blue-500/10 text-blue-800 [.vault-dark_&]:text-blue-200",
   }[variant];
 
   const Icon = {

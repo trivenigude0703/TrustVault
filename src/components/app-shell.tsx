@@ -67,9 +67,9 @@ export function AppShell({ user, title, description, actions, children }: AppShe
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
+    <div className="vault-dark flex min-h-screen flex-col bg-[#060B18] text-slate-100">
       {/* Tier 1: Midnight Navy Command Bar */}
-      <header className="sticky top-0 z-40 bg-[#060B18] text-slate-100 shadow-sm">
+      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#060B18]/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
@@ -100,7 +100,7 @@ export function AppShell({ user, title, description, actions, children }: AppShe
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2.5 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-1.5 sm:flex">
+            <div className="hidden items-center gap-2.5 rounded-lg border border-slate-800 bg-[#0A1124] px-3 py-1.5 sm:flex">
               <div className="text-right leading-tight">
                 <p className="text-xs font-medium text-white">{user.fullName}</p>
                 <p className="text-[11px] text-slate-400">{user.email}</p>
@@ -126,8 +126,8 @@ export function AppShell({ user, title, description, actions, children }: AppShe
           </div>
         </div>
 
-        {/* Tier 2: Crisp White Horizontal Security Navigation Rail (Desktop) */}
-        <nav className="hidden border-b border-slate-200 bg-white text-slate-700 lg:block">
+        {/* Tier 2: Dark Obsidian Horizontal Security Navigation Rail (Desktop) */}
+        <nav className="hidden border-t border-slate-800/80 bg-[#091021] lg:block">
           <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 sm:px-6 lg:px-8">
             {allNav.map((item) => {
               const Icon = item.icon;
@@ -141,8 +141,8 @@ export function AppShell({ user, title, description, actions, children }: AppShe
                   className={cn(
                     "relative inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-3.5 py-3 text-xs font-semibold tracking-wide transition-colors",
                     active
-                      ? "border-blue-600 text-blue-700"
-                      : "border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-950"
+                      ? "border-blue-500 text-blue-400"
+                      : "border-transparent text-slate-400 hover:border-slate-700 hover:text-slate-100"
                   )}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -190,20 +190,20 @@ export function AppShell({ user, title, description, actions, children }: AppShe
       </header>
 
       {/* Page Title Subheader */}
-      <div className="border-b border-slate-200/80 bg-white">
+      <div className="border-b border-slate-800/80 bg-[#080E1E]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:px-8">
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
-              {title}
-            </h1>
-            {description && <p className="mt-0.5 text-sm text-slate-500">{description}</p>}
+            <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">{title}</h1>
+            {description && <p className="mt-0.5 text-sm text-slate-400">{description}</p>}
           </div>
           {actions && <div className="flex items-center gap-2">{actions}</div>}
         </div>
       </div>
 
-      {/* Main Content */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+      {/* Main Content Canvas */}
+      <main className="bg-vault-grid mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        {children}
+      </main>
     </div>
   );
 }

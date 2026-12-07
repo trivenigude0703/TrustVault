@@ -130,12 +130,11 @@ export function AuditTable({ scope, initialDocumentId = "" }: AuditTableProps) {
 
   return (
     <div className="space-y-6">
-      {/* Integrity Verification Banner */}
       <Card>
         <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-blue-600" />
+              <ShieldCheck className="h-5 w-5 text-blue-400" />
               Cryptographic Hash-Chain Verification
             </CardTitle>
             <CardDescription>
@@ -166,13 +165,12 @@ export function AuditTable({ scope, initialDocumentId = "" }: AuditTableProps) {
 
       {error && <AlertBanner variant="error">{error}</AlertBanner>}
 
-      {/* Filters */}
       <Card>
         <CardContent className="pt-6">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
             <div className="lg:col-span-2">
               <div className="relative">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Search actor, email, document..."
                   value={searchFilter}
@@ -191,7 +189,7 @@ export function AuditTable({ scope, initialDocumentId = "" }: AuditTableProps) {
                 setPage(1);
                 setActionFilter(e.target.value);
               }}
-              className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-900"
+              className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
             >
               {ACTION_OPTIONS.map((a) => (
                 <option key={a} value={a}>
@@ -227,11 +225,11 @@ export function AuditTable({ scope, initialDocumentId = "" }: AuditTableProps) {
             />
           </div>
           {userFilter && (
-            <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
+            <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
               <span>Filtering user ID: {userFilter}</span>
               <button
                 type="button"
-                className="text-blue-600 underline"
+                className="text-blue-400 underline"
                 onClick={() => setUserFilter("")}
               >
                 Clear
@@ -241,8 +239,7 @@ export function AuditTable({ scope, initialDocumentId = "" }: AuditTableProps) {
         </CardContent>
       </Card>
 
-      {/* Audit Entries Table */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
         <Table>
           <TableHeader>
             <TableRow>
@@ -259,27 +256,29 @@ export function AuditTable({ scope, initialDocumentId = "" }: AuditTableProps) {
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={8} className="py-8 text-center text-slate-500">
+                <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
                   Loading chronological audit events...
                 </TableCell>
               </TableRow>
             ) : entries.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="py-8 text-center text-slate-500">
+                <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
                   No matching audit records found.
                 </TableCell>
               </TableRow>
             ) : (
               entries.map((entry) => (
                 <TableRow key={entry.id}>
-                  <TableCell className="font-mono text-xs text-slate-500">#{entry.seq}</TableCell>
+                  <TableCell className="font-mono text-xs text-muted-foreground">
+                    #{entry.seq}
+                  </TableCell>
                   <TableCell>
                     <div className="text-sm">
-                      <p className="font-medium text-slate-900">
+                      <p className="font-medium text-foreground">
                         {entry.actorName || entry.actorId || "System"}
                       </p>
                       {entry.actorEmail && (
-                        <p className="text-xs text-slate-500">{entry.actorEmail}</p>
+                        <p className="text-xs text-muted-foreground">{entry.actorEmail}</p>
                       )}
                     </div>
                   </TableCell>
@@ -289,10 +288,10 @@ export function AuditTable({ scope, initialDocumentId = "" }: AuditTableProps) {
                   <TableCell className="max-w-[200px] truncate">
                     {entry.documentName || (entry.documentId ? entry.documentId.slice(0, 8) : "—")}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="text-muted-foreground">
                     {entry.targetUserEmail || entry.targetUserName || "—"}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs">
+                  <TableCell className="whitespace-nowrap font-mono text-xs text-muted-foreground">
                     {formatDateTime(entry.timestamp)}
                   </TableCell>
                   <TableCell>
@@ -305,18 +304,18 @@ export function AuditTable({ scope, initialDocumentId = "" }: AuditTableProps) {
                   <TableCell>
                     {integrity ? (
                       integrity.valid || (integrity.brokenAtSeq && entry.seq < integrity.brokenAtSeq) ? (
-                        <span className="inline-flex items-center gap-1 font-mono text-xs text-emerald-700">
+                        <span className="inline-flex items-center gap-1 font-mono text-xs text-emerald-400">
                           <ShieldCheck className="h-3.5 w-3.5" />
                           {entry.entryHash.slice(0, 10)}...
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 font-mono text-xs text-red-700">
+                        <span className="inline-flex items-center gap-1 font-mono text-xs text-red-400">
                           <ShieldAlert className="h-3.5 w-3.5" />
                           TAMPERED
                         </span>
                       )
                     ) : (
-                      <span className="font-mono text-xs text-slate-500" title={entry.entryHash}>
+                      <span className="font-mono text-xs text-muted-foreground" title={entry.entryHash}>
                         {entry.entryHash.slice(0, 12)}...
                       </span>
                     )}
@@ -328,8 +327,7 @@ export function AuditTable({ scope, initialDocumentId = "" }: AuditTableProps) {
         </Table>
       </div>
 
-      {/* Pagination */}
-      <div className="flex items-center justify-between text-sm text-slate-600">
+      <div className="flex items-center justify-between text-sm text-muted-foreground">
         <span>
           Showing page {page} of {totalPages} ({total} total events)
         </span>

@@ -24,12 +24,34 @@
     --radius: 0.5rem;
   }
 
+  /* Post-login Obsidian Midnight Navy Security Console Theme */
+  .vault-dark {
+    --background: 224 60% 6%;
+    --foreground: 210 40% 98%;
+    --card: 223 53% 9%;
+    --card-foreground: 210 40% 98%;
+    --primary: 217 91% 60%;
+    --primary-foreground: 222 47% 11%;
+    --secondary: 222 40% 15%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 222 42% 13%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 217 91% 60%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 220 35% 18%;
+    --input: 220 35% 18%;
+    --ring: 217 91% 60%;
+    color-scheme: dark;
+  }
+
   * {
     @apply border-border;
   }
 
   body {
-    @apply bg-background text-foreground antialiased selection:bg-blue-600/15 selection:text-blue-900;
+    @apply bg-background text-foreground antialiased selection:bg-blue-600/20 selection:text-blue-200;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 }

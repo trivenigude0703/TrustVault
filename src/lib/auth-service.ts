@@ -4,8 +4,9 @@ import { getAppConfig } from "@/lib/env";
 import {
   getLocalPg,
   hashPasswordScrypt,
+  hashPasswordScryptAsync,
   hashSessionToken,
-  verifyPasswordScrypt,
+  verifyPasswordScryptAsync,
 } from "@/lib/local-pg";
 import {
   LOCAL_SESSION_COOKIE,
@@ -42,7 +43,7 @@ export async function registerUser(input: {
     }
 
     const id = crypto.randomUUID();
-    const { hash, salt } = hashPasswordScrypt(input.password);
+    const { hash, salt } = await hashPasswordScryptAsync(input.password);
 
     await db.transaction(async (tx) => {
       await tx.query(
@@ -130,12 +131,12 @@ export async function loginUser(input: {
 
     if (res.rows.length === 0) {
       // Constant-time mitigation against email enumeration timing oracle
-      verifyPasswordScrypt(input.password, DUMMY_HASH, DUMMY_SALT);
+      await verifyPasswordScryptAsync(input.password, DUMMY_HASH, DUMMY_SALT);
       throw new SecurityError(401, "INVALID_CREDENTIALS", "Invalid email or password");
     }
 
     const row = res.rows[0];
-    const ok = verifyPasswordScrypt(
+    const ok = await verifyPasswordScryptAsync(
       input.password,
       String(row.password_hash),
       String(row.password_salt)
@@ -311,7 +312,7 @@ export async function resetPasswordWithTokenOrSession(input: {
       throw new SecurityError(401, "UNAUTHENTICATED", "Valid reset token or authenticated session required");
     }
 
-    const { hash, salt } = hashPasswordScrypt(input.password);
+    const { hash, salt } = await hashPasswordScryptAsync(input.password);
     await db.transaction(async (tx) => {
       await tx.query(
         `UPDATE public.local_auth_credentials SET password_hash = $1, password_salt = $2, updated_at = now() WHERE user_id = $3`,

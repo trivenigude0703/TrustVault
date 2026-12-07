@@ -118,7 +118,7 @@ export function SettingsClient({ initialUser }: { initialUser: AuthenticatedUser
               />
             </div>
 
-            <p className="text-xs text-slate-500">
+            <p className="font-mono text-xs text-muted-foreground">
               Account created: {formatDateTime(initialUser.createdAt)}
             </p>
 
@@ -164,7 +164,7 @@ export function SettingsClient({ initialUser }: { initialUser: AuthenticatedUser
                 onChange={(e) => setConfirmPassword(e.target.value)}
               />
             </div>
-            <Button type="submit" variant="default" disabled={savingPw}>
+            <Button type="submit" variant="outline" disabled={savingPw}>
               <KeyRound className="h-4 w-4" />
               {savingPw ? "Updating Password..." : "Update Password"}
             </Button>

@@ -2,7 +2,7 @@
 
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { LogIn } from "lucide-react";
 import { AuthSplitLayout } from "@/components/auth-split-layout";
 import { AlertBanner } from "@/components/ui/alert-banner";
@@ -12,7 +12,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const registered = searchParams.get("registered") === "1";
   const nextPath = searchParams.get("next") || "/dashboard";
@@ -35,14 +34,13 @@ function LoginForm() {
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || "Invalid email or password");
+        setLoading(false);
         return;
       }
       const safeNext = nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/dashboard";
-      router.push(safeNext);
-      router.refresh();
+      window.location.assign(safeNext);
     } catch {
       setError("Network error during login");
-    } finally {
       setLoading(false);
     }
   }

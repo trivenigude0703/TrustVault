@@ -70,12 +70,12 @@ export function DocumentTable({ mode, documents, onDeleted }: DocumentTableProps
 
   if (documents.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-        <FileText className="mx-auto h-10 w-10 text-slate-400" />
-        <h3 className="mt-3 text-base font-semibold text-slate-900">
+      <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center">
+        <FileText className="mx-auto h-10 w-10 text-muted-foreground" />
+        <h3 className="mt-3 text-base font-semibold text-foreground">
           {mode === "owned" ? "No uploaded documents yet" : "No documents shared with you"}
         </h3>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-muted-foreground">
           {mode === "owned"
             ? "Upload a confidential file to store it privately and control access per user."
             : "Documents explicitly shared with your account by their owners will appear here."}
@@ -94,7 +94,7 @@ export function DocumentTable({ mode, documents, onDeleted }: DocumentTableProps
       {error && <AlertBanner variant="error">{error}</AlertBanner>}
       {success && <AlertBanner variant="success">{success}</AlertBanner>}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
         <Table>
           <TableHeader>
             <TableRow>
@@ -119,10 +119,10 @@ export function DocumentTable({ mode, documents, onDeleted }: DocumentTableProps
           <TableBody>
             {documents.map((doc) => (
               <TableRow key={doc.id}>
-                <TableCell className="font-medium text-slate-900">
+                <TableCell className="font-medium text-foreground">
                   <div className="flex items-center gap-2">
-                    <FileText className="h-4 w-4 shrink-0 text-blue-600" />
-                    <span className="truncate max-w-[240px]" title={doc.originalFilename}>
+                    <FileText className="h-4 w-4 shrink-0 text-blue-400" />
+                    <span className="max-w-[240px] truncate" title={doc.originalFilename}>
                       {doc.originalFilename}
                     </span>
                   </div>
@@ -133,8 +133,10 @@ export function DocumentTable({ mode, documents, onDeleted }: DocumentTableProps
                     <TableCell>
                       <Badge variant="slate">{doc.mimeType.split("/").pop()?.toUpperCase()}</Badge>
                     </TableCell>
-                    <TableCell>{formatBytes(doc.fileSize)}</TableCell>
-                    <TableCell className="whitespace-nowrap">{formatDateTime(doc.createdAt)}</TableCell>
+                    <TableCell className="font-mono text-xs">{formatBytes(doc.fileSize)}</TableCell>
+                    <TableCell className="whitespace-nowrap font-mono text-xs text-muted-foreground">
+                      {formatDateTime(doc.createdAt)}
+                    </TableCell>
                     <TableCell>
                       {doc.activeShareCount && doc.activeShareCount > 0 ? (
                         <Badge variant="blue">Shared ({doc.activeShareCount})</Badge>
@@ -147,8 +149,10 @@ export function DocumentTable({ mode, documents, onDeleted }: DocumentTableProps
                   <>
                     <TableCell>
                       <div className="text-sm">
-                        <p className="font-medium text-slate-900">{doc.ownerName || "Owner"}</p>
-                        {doc.ownerEmail && <p className="text-xs text-slate-500">{doc.ownerEmail}</p>}
+                        <p className="font-medium text-foreground">{doc.ownerName || "Owner"}</p>
+                        {doc.ownerEmail && (
+                          <p className="text-xs text-muted-foreground">{doc.ownerEmail}</p>
+                        )}
                       </div>
                     </TableCell>
                     <TableCell>
@@ -156,7 +160,7 @@ export function DocumentTable({ mode, documents, onDeleted }: DocumentTableProps
                         {doc.accessLevel}
                       </Badge>
                     </TableCell>
-                    <TableCell className="whitespace-nowrap">
+                    <TableCell className="whitespace-nowrap font-mono text-xs text-muted-foreground">
                       {formatDateTime(doc.sharedAt || doc.createdAt)}
                     </TableCell>
                   </>

@@ -26,28 +26,28 @@ export default async function DashboardPage() {
       value: owned.length + shared.length,
       sub: `${owned.length} owned · ${shared.length} shared`,
       icon: Files,
-      stripe: "border-l-blue-600",
+      stripe: "border-l-blue-500",
     },
     {
       label: "DOCUMENTS SHARED",
       value: sharedOutCount,
       sub: "Active outbound grants",
       icon: Share2,
-      stripe: "border-l-indigo-600",
+      stripe: "border-l-indigo-500",
     },
     {
       label: "SHARED WITH ME",
       value: shared.length,
       sub: "Incoming active permissions",
       icon: Users,
-      stripe: "border-l-sky-600",
+      stripe: "border-l-sky-500",
     },
     {
       label: "RECENT ACTIVITY",
       value: auditResult.total,
       sub: "HMAC-chained audit events",
       icon: History,
-      stripe: "border-l-emerald-600",
+      stripe: "border-l-emerald-500",
     },
   ];
 
@@ -82,15 +82,15 @@ export default async function DashboardPage() {
               <Card key={m.label} className={`border-l-4 ${m.stripe}`}>
                 <CardContent className="p-5">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[11px] font-semibold tracking-wider text-slate-500">
+                    <span className="font-mono text-[11px] font-semibold tracking-wider text-muted-foreground">
                       {m.label}
                     </span>
-                    <Icon className="h-4 w-4 text-slate-400" />
+                    <Icon className="h-4 w-4 text-blue-400" />
                   </div>
-                  <p className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
+                  <p className="mt-2 text-3xl font-bold tracking-tight text-foreground">
                     {m.value}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">{m.sub}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{m.sub}</p>
                 </CardContent>
               </Card>
             );
@@ -102,7 +102,7 @@ export default async function DashboardPage() {
           {/* Left 7 Columns: Document Vaults */}
           <div className="space-y-6 lg:col-span-7">
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 pb-4">
+              <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-4">
                 <div>
                   <CardTitle className="text-base">My Uploads</CardTitle>
                   <CardDescription>Private documents you own and control</CardDescription>
@@ -116,11 +116,11 @@ export default async function DashboardPage() {
               </CardHeader>
               <CardContent className="pt-4">
                 {owned.length === 0 ? (
-                  <div className="rounded-lg border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
+                  <div className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
                     No uploads yet. Upload a confidential document to get started.
                   </div>
                 ) : (
-                  <ul className="divide-y divide-slate-100">
+                  <ul className="divide-y divide-border/70">
                     {owned.slice(0, 5).map((doc) => (
                       <li
                         key={doc.id}
@@ -129,11 +129,11 @@ export default async function DashboardPage() {
                         <div className="min-w-0">
                           <Link
                             href={`/documents/${doc.id}`}
-                            className="block truncate font-semibold text-slate-900 hover:text-blue-700"
+                            className="block truncate font-semibold text-foreground hover:text-blue-400"
                           >
                             {doc.originalFilename}
                           </Link>
-                          <p className="font-mono text-[11px] text-slate-400">
+                          <p className="font-mono text-[11px] text-muted-foreground">
                             {formatBytes(doc.fileSize)} · {formatDateTime(doc.createdAt)}
                           </p>
                         </div>
@@ -153,7 +153,7 @@ export default async function DashboardPage() {
             </Card>
 
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 pb-4">
+              <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-4">
                 <div>
                   <CardTitle className="text-base">Shared With Me</CardTitle>
                   <CardDescription>Active incoming grants from other owners</CardDescription>
@@ -167,11 +167,11 @@ export default async function DashboardPage() {
               </CardHeader>
               <CardContent className="pt-4">
                 {shared.length === 0 ? (
-                  <div className="rounded-lg border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
+                  <div className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
                     No documents currently shared with your account.
                   </div>
                 ) : (
-                  <ul className="divide-y divide-slate-100">
+                  <ul className="divide-y divide-border/70">
                     {shared.slice(0, 5).map((doc) => (
                       <li
                         key={doc.id}
@@ -180,11 +180,11 @@ export default async function DashboardPage() {
                         <div className="min-w-0">
                           <Link
                             href={`/documents/${doc.id}`}
-                            className="block truncate font-semibold text-slate-900 hover:text-blue-700"
+                            className="block truncate font-semibold text-foreground hover:text-blue-400"
                           >
                             {doc.originalFilename}
                           </Link>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-muted-foreground">
                             From {doc.ownerName || doc.ownerEmail || "Owner"}
                           </p>
                         </div>
@@ -201,10 +201,10 @@ export default async function DashboardPage() {
 
           {/* Right 5 Columns: Chronological Security Timeline */}
           <Card className="lg:col-span-5">
-            <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 pb-4">
+            <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-4">
               <div>
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <Lock className="h-4 w-4 text-blue-600" />
+                  <Lock className="h-4 w-4 text-blue-400" />
                   Recent Audit Activity
                 </CardTitle>
                 <CardDescription>Live tamper-evident event stream</CardDescription>
@@ -215,37 +215,37 @@ export default async function DashboardPage() {
             </CardHeader>
             <CardContent className="pt-5">
               {recentLogs.length === 0 ? (
-                <p className="text-sm text-slate-500">No audit activity yet.</p>
+                <p className="text-sm text-muted-foreground">No audit activity yet.</p>
               ) : (
-                <div className="relative space-y-5 pl-5 before:absolute before:bottom-2 before:left-1.5 before:top-2 before:w-px before:bg-slate-200">
+                <div className="relative space-y-5 pl-5 before:absolute before:bottom-2 before:left-1.5 before:top-2 before:w-px before:bg-border">
                   {recentLogs.map((entry) => {
                     const dotColor =
                       entry.action === "REVOKE" || entry.action === "DELETE"
-                        ? "bg-amber-500"
+                        ? "bg-amber-400"
                         : entry.action === "ACCESS_DENIED"
-                          ? "bg-red-600"
-                          : "bg-blue-600";
+                          ? "bg-red-500"
+                          : "bg-blue-500";
                     return (
                       <div key={entry.id} className="relative">
                         <span
-                          className={`absolute -left-[18px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-white ${dotColor}`}
+                          className={`absolute -left-[18px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-card ${dotColor}`}
                         />
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
                             <Badge variant="slate" className="font-mono text-[10px]">
                               {entry.action}
                             </Badge>
-                            <span className="font-mono text-[11px] text-slate-400">
+                            <span className="font-mono text-[11px] text-muted-foreground">
                               #{entry.seq}
                             </span>
                           </div>
-                          <span className="font-mono text-[11px] text-slate-400">
+                          <span className="font-mono text-[11px] text-muted-foreground">
                             {formatDateTime(entry.timestamp)}
                           </span>
                         </div>
-                        <p className="mt-1 truncate text-xs font-medium text-slate-800">
+                        <p className="mt-1 truncate text-xs font-medium text-foreground/90">
                           {entry.documentName ? entry.documentName : "Account Session"} ·{" "}
-                          <span className="text-slate-500">
+                          <span className="text-muted-foreground">
                             {entry.actorEmail || entry.actorName || "System"}
                           </span>
                         </p>

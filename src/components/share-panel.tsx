@@ -171,7 +171,7 @@ export function SharePanel({
   if (ownedDocuments.length === 0) {
     return (
       <Card>
-        <CardContent className="py-10 text-center text-sm text-slate-500">
+        <CardContent className="py-10 text-center text-sm text-muted-foreground">
           You do not own any documents yet. Upload a document first before sharing access.
         </CardContent>
       </Card>
@@ -195,7 +195,7 @@ export function SharePanel({
             aria-label="Select document"
             value={selectedDocId}
             onChange={(e) => setSelectedDocId(e.target.value)}
-            className="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           >
             {ownedDocuments.map((doc) => (
               <option key={doc.id} value={doc.id}>
@@ -217,7 +217,7 @@ export function SharePanel({
           <CardContent>
             <form onSubmit={handleGrantAccess} className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-3">
-                <div className="sm:col-span-2 space-y-2">
+                <div className="space-y-2 sm:col-span-2">
                   <Label htmlFor="recipient-email">Recipient Email</Label>
                   <div className="flex gap-2">
                     <Input
@@ -234,12 +234,12 @@ export function SharePanel({
                     </Button>
                   </div>
                   {lookupResult && (
-                    <p className="flex items-center gap-1.5 text-xs text-emerald-700">
+                    <p className="flex items-center gap-1.5 text-xs text-emerald-400">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       Verified user: <strong>{lookupResult.fullName}</strong> ({lookupResult.email})
                     </p>
                   )}
-                  {lookupMessage && <p className="text-xs text-amber-700">{lookupMessage}</p>}
+                  {lookupMessage && <p className="text-xs text-amber-300">{lookupMessage}</p>}
                 </div>
 
                 <div className="space-y-2">
@@ -248,7 +248,7 @@ export function SharePanel({
                     id="share-permission"
                     value={permission}
                     onChange={(e) => setPermission(e.target.value as SharePermission)}
-                    className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                   >
                     <option value="VIEW">VIEW (Inline only — no download)</option>
                     <option value="DOWNLOAD">DOWNLOAD (View + Download)</option>
@@ -274,9 +274,9 @@ export function SharePanel({
         </CardHeader>
         <CardContent>
           {loadingShares ? (
-            <p className="py-6 text-sm text-slate-500">Loading access list...</p>
+            <p className="py-6 text-sm text-muted-foreground">Loading access list...</p>
           ) : shares.length === 0 ? (
-            <p className="py-6 text-sm text-slate-500">
+            <p className="py-6 text-sm text-muted-foreground">
               This document is completely private. No users have been granted access.
             </p>
           ) : (
@@ -295,10 +295,10 @@ export function SharePanel({
                   <TableRow key={share.id}>
                     <TableCell>
                       <div>
-                        <p className="font-medium text-slate-900">
+                        <p className="font-medium text-foreground">
                           {share.sharedWithName || "User"}
                         </p>
-                        <p className="text-xs text-slate-500">{share.sharedWithEmail}</p>
+                        <p className="text-xs text-muted-foreground">{share.sharedWithEmail}</p>
                       </div>
                     </TableCell>
                     <TableCell>
@@ -311,7 +311,7 @@ export function SharePanel({
                         {share.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="whitespace-nowrap">
+                    <TableCell className="whitespace-nowrap font-mono text-xs text-muted-foreground">
                       {formatDateTime(share.createdAt)}
                     </TableCell>
                     <TableCell className="text-right">
@@ -325,7 +325,7 @@ export function SharePanel({
                           Revoke Access
                         </Button>
                       ) : (
-                        <span className="text-xs text-slate-400">
+                        <span className="text-xs text-muted-foreground">
                           Revoked {share.revokedAt ? formatDateTime(share.revokedAt) : ""}
                         </span>
                       )}

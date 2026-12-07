@@ -74,6 +74,13 @@ export async function withSerializedAuditLock<T>(fn: () => Promise<T>): Promise<
 }
 
 async function initializeLocalSchema(db: PGlite): Promise<void> {
+  const existing = await db.query<{ tbl: string | null }>(
+    `SELECT to_regclass('public.audit_logs')::text AS tbl`
+  );
+  if (existing.rows[0]?.tbl) {
+    return;
+  }
+
   await db.exec(`
     CREATE TABLE IF NOT EXISTS public.profiles (
       id uuid PRIMARY KEY,
@@ -200,11 +207,39 @@ export function hashPasswordScrypt(password: string, saltHex?: string): { hash: 
   return { hash: derived, salt };
 }
 
+export function hashPasswordScryptAsync(
+  password: string,
+  saltHex?: string
+): Promise<{ hash: string; salt: string }> {
+  const salt = saltHex ?? crypto.randomBytes(16).toString("hex");
+  return new Promise((resolve, reject) => {
+    crypto.scrypt(password, salt, 64, (err, derived) => {
+      if (err) return reject(err);
+      resolve({ hash: derived.toString("hex"), salt });
+    });
+  });
+}
+
 export function verifyPasswordScrypt(password: string, storedHash: string, salt: string): boolean {
   const derived = crypto.scryptSync(password, salt, 64);
   const stored = Buffer.from(storedHash, "hex");
   if (derived.length !== stored.length) return false;
   return crypto.timingSafeEqual(derived, stored);
+}
+
+export function verifyPasswordScryptAsync(
+  password: string,
+  storedHash: string,
+  salt: string
+): Promise<boolean> {
+  return new Promise((resolve, reject) => {
+    crypto.scrypt(password, salt, 64, (err, derived) => {
+      if (err) return reject(err);
+      const stored = Buffer.from(storedHash, "hex");
+      if (derived.length !== stored.length) return resolve(false);
+      resolve(crypto.timingSafeEqual(derived, stored));
+    });
+  });
 }
 
 export function hashSessionToken(rawToken: string): string {
