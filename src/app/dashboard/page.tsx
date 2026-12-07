@@ -14,11 +14,11 @@ export default async function DashboardPage() {
   const user = await getServerPageUser();
   const [{ owned, shared }, auditResult] = await Promise.all([
     listDocumentsForUser(user),
-    listAuditLogsForUser({ actor: user, scope: "owner", page: 1, pageSize: 100 }),
+    listAuditLogsForUser({ actor: user, scope: "owner", page: 1, pageSize: 7, order: "desc" }),
   ]);
 
   const sharedOutCount = owned.filter((d) => (d.activeShareCount ?? 0) > 0).length;
-  const recentLogs = [...auditResult.entries].reverse().slice(0, 7);
+  const recentLogs = auditResult.entries;
 
   const metrics = [
     {
@@ -59,13 +59,13 @@ export default async function DashboardPage() {
       actions={
         <div className="flex items-center gap-2">
           <Button asChild variant="outline" size="sm">
-            <Link href="/audit">
+            <Link href="/audit" prefetch={false}>
               <History className="h-3.5 w-3.5" />
               Verify Audit
             </Link>
           </Button>
           <Button asChild variant="accent" size="sm">
-            <Link href="/upload">
+            <Link href="/upload" prefetch={false}>
               <FolderUp className="h-3.5 w-3.5" />
               Upload Document
             </Link>
@@ -108,7 +108,7 @@ export default async function DashboardPage() {
                   <CardDescription>Private documents you own and control</CardDescription>
                 </div>
                 <Button asChild variant="outline" size="sm">
-                  <Link href="/uploads">
+                  <Link href="/uploads" prefetch={false}>
                     Manage All
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>
@@ -129,6 +129,7 @@ export default async function DashboardPage() {
                         <div className="min-w-0">
                           <Link
                             href={`/documents/${doc.id}`}
+                            prefetch={false}
                             className="block truncate font-semibold text-foreground hover:text-blue-400"
                           >
                             {doc.originalFilename}
@@ -142,7 +143,7 @@ export default async function DashboardPage() {
                             {doc.activeShareCount ? `Shared (${doc.activeShareCount})` : "Private"}
                           </Badge>
                           <Button asChild variant="ghost" size="sm">
-                            <Link href={`/share?documentId=${doc.id}`}>Share</Link>
+                            <Link href={`/share?documentId=${doc.id}`} prefetch={false}>Share</Link>
                           </Button>
                         </div>
                       </li>
@@ -159,7 +160,7 @@ export default async function DashboardPage() {
                   <CardDescription>Active incoming grants from other owners</CardDescription>
                 </div>
                 <Button asChild variant="outline" size="sm">
-                  <Link href="/shared">
+                  <Link href="/shared" prefetch={false}>
                     Open Inbox
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>
@@ -180,6 +181,7 @@ export default async function DashboardPage() {
                         <div className="min-w-0">
                           <Link
                             href={`/documents/${doc.id}`}
+                            prefetch={false}
                             className="block truncate font-semibold text-foreground hover:text-blue-400"
                           >
                             {doc.originalFilename}
@@ -210,7 +212,7 @@ export default async function DashboardPage() {
                 <CardDescription>Live tamper-evident event stream</CardDescription>
               </div>
               <Button asChild variant="outline" size="sm">
-                <Link href="/audit">Full Log</Link>
+                <Link href="/audit" prefetch={false}>Full Log</Link>
               </Button>
             </CardHeader>
             <CardContent className="pt-5">

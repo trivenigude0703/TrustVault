@@ -169,7 +169,7 @@ export function DocumentTable({ mode, documents, onDeleted }: DocumentTableProps
                 <TableCell className="text-right">
                   <div className="flex flex-wrap items-center justify-end gap-1.5">
                     <Button asChild variant="outline" size="sm">
-                      <Link href={`/documents/${doc.id}`}>
+                      <Link href={`/documents/${doc.id}`} prefetch={false}>
                         <Eye className="h-3.5 w-3.5" />
                         View
                       </Link>
@@ -187,19 +187,19 @@ export function DocumentTable({ mode, documents, onDeleted }: DocumentTableProps
                     {mode === "owned" && (
                       <>
                         <Button asChild variant="outline" size="sm">
-                          <Link href={`/share?documentId=${doc.id}`}>
+                          <Link href={`/share?documentId=${doc.id}`} prefetch={false}>
                             <Share2 className="h-3.5 w-3.5" />
                             Share
                           </Link>
                         </Button>
                         <Button asChild variant="outline" size="sm">
-                          <Link href={`/manage-access?documentId=${doc.id}`}>
+                          <Link href={`/manage-access?documentId=${doc.id}`} prefetch={false}>
                             <KeyRound className="h-3.5 w-3.5" />
                             Access
                           </Link>
                         </Button>
                         <Button asChild variant="outline" size="sm">
-                          <Link href={`/audit?documentId=${doc.id}`}>
+                          <Link href={`/audit?documentId=${doc.id}`} prefetch={false}>
                             <History className="h-3.5 w-3.5" />
                             Audit
                           </Link>

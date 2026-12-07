@@ -1256,8 +1256,10 @@ export async function listAuditLogsForUser(params: {
   search?: string;
   page?: number;
   pageSize?: number;
+  order?: "asc" | "desc";
 }): Promise<{ entries: AuditLogEntry[]; total: number; page: number; pageSize: number }> {
   const { actor, scope } = params;
+  const sortOrder = params.order === "desc" ? "DESC" : "ASC";
   if (scope === "admin" && actor.role !== "ADMIN") {
     throw new SecurityError(403, "ADMIN_REQUIRED", "Administrator privileges required");
   }
@@ -1269,16 +1271,29 @@ export async function listAuditLogsForUser(params: {
   if (config.useLocalPg) {
     const db = await getLocalPg();
     const res = await db.query<Record<string, unknown>>(
-      `SELECT a.*,
-              ap.full_name AS actor_name, ap.email AS actor_email,
-              tp.full_name AS target_user_name, tp.email AS target_user_email,
-              COALESCE(d.original_filename, a.metadata->>'filename') AS document_name,
-              d.owner_id AS doc_owner_id
-       FROM public.audit_logs a
-       LEFT JOIN public.profiles ap ON ap.id = a.actor_id
-       LEFT JOIN public.profiles tp ON tp.id = a.target_user_id
-       LEFT JOIN public.documents d ON d.id = a.document_id
-       ORDER BY a.seq ASC`
+      scope === "owner"
+        ? `SELECT a.*,
+                  ap.full_name AS actor_name, ap.email AS actor_email,
+                  tp.full_name AS target_user_name, tp.email AS target_user_email,
+                  COALESCE(d.original_filename, a.metadata->>'filename') AS document_name,
+                  d.owner_id AS doc_owner_id
+           FROM public.audit_logs a
+           LEFT JOIN public.profiles ap ON ap.id = a.actor_id
+           LEFT JOIN public.profiles tp ON tp.id = a.target_user_id
+           LEFT JOIN public.documents d ON d.id = a.document_id
+           WHERE d.owner_id = $1 OR (a.document_id IS NULL AND a.actor_id = $1 AND a.action = 'LOGIN')
+           ORDER BY a.seq ${sortOrder}`
+        : `SELECT a.*,
+                  ap.full_name AS actor_name, ap.email AS actor_email,
+                  tp.full_name AS target_user_name, tp.email AS target_user_email,
+                  COALESCE(d.original_filename, a.metadata->>'filename') AS document_name,
+                  d.owner_id AS doc_owner_id
+           FROM public.audit_logs a
+           LEFT JOIN public.profiles ap ON ap.id = a.actor_id
+           LEFT JOIN public.profiles tp ON tp.id = a.target_user_id
+           LEFT JOIN public.documents d ON d.id = a.document_id
+           ORDER BY a.seq ${sortOrder}`,
+      scope === "owner" ? [actor.id] : []
     );
 
     let items = res.rows.map((r) => ({
@@ -1348,7 +1363,7 @@ export async function listAuditLogsForUser(params: {
        target:profiles!audit_logs_target_user_id_fkey(full_name, email),
        doc:documents!audit_logs_document_id_fkey(original_filename, owner_id)`
     )
-    .order("seq", { ascending: true });
+    .order("seq", { ascending: sortOrder === "ASC" });
 
   if (error || !data) {
     throw new SecurityError(500, "AUDIT_FETCH_FAILED", error?.message || "Failed to load audit logs");

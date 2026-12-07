@@ -37,6 +37,11 @@ export function AppShell({ user, title, description, actions, children }: AppShe
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [navigatingTo, setNavigatingTo] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    setNavigatingTo(null);
+  }, [pathname]);
 
   const navItems = [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -68,6 +73,13 @@ export function AppShell({ user, title, description, actions, children }: AppShe
 
   return (
     <div className="vault-dark flex min-h-screen flex-col bg-[#060B18] text-slate-100">
+      {/* Instant top navigation progress bar */}
+      {navigatingTo && (
+        <div className="fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden bg-blue-950">
+          <div className="h-full w-1/2 animate-pulse bg-gradient-to-r from-blue-500 via-sky-400 to-blue-500" />
+        </div>
+      )}
+
       {/* Tier 1: Midnight Navy Command Bar */}
       <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#060B18]/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -81,7 +93,12 @@ export function AppShell({ user, title, description, actions, children }: AppShe
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
 
-            <Link href="/dashboard" className="flex items-center gap-3">
+            <Link
+              href="/dashboard"
+              prefetch={false}
+              onClick={() => pathname !== "/dashboard" && setNavigatingTo("/dashboard")}
+              className="flex items-center gap-3"
+            >
               <BrandMark className="h-8 w-8" />
               <div className="leading-none">
                 <span className="block text-sm font-bold tracking-wider text-white">
@@ -138,11 +155,15 @@ export function AppShell({ user, title, description, actions, children }: AppShe
                 <Link
                   key={item.href}
                   href={item.href}
+                  prefetch={false}
+                  onClick={() => pathname !== item.href && setNavigatingTo(item.href)}
                   className={cn(
                     "relative inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-3.5 py-3 text-xs font-semibold tracking-wide transition-colors",
                     active
                       ? "border-blue-500 text-blue-400"
-                      : "border-transparent text-slate-400 hover:border-slate-700 hover:text-slate-100"
+                      : navigatingTo === item.href
+                        ? "border-blue-400/60 text-blue-300"
+                        : "border-transparent text-slate-400 hover:border-slate-700 hover:text-slate-100"
                   )}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -171,7 +192,11 @@ export function AppShell({ user, title, description, actions, children }: AppShe
                   <Link
                     key={item.href}
                     href={item.href}
-                    onClick={() => setMobileOpen(false)}
+                    prefetch={false}
+                    onClick={() => {
+                      setMobileOpen(false);
+                      if (pathname !== item.href) setNavigatingTo(item.href);
+                    }}
                     className={cn(
                       "flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium",
                       active
